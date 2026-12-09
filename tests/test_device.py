@@ -191,6 +191,7 @@ async def test_push_as_sent_by_a_real_4k(
     device: DreamScreenDevice, fake: FakeDreamScreen
 ) -> None:
     """A real 4K reports changes with flags 0x41 (response + write)."""
+    device.start()
     await device.async_update()
     fake.push(Command.MODE, b"\x00", flags=0x41)
     fake.push(Command.HDMI_INPUT, b"\x01", flags=0x41)
