@@ -1,0 +1,62 @@
+name: Release
+
+# Creates tag vX.Y.Z and a GitHub release with wheel and sdist whenever the
+# version in src/aiodreamscreen/__init__.py changes on main.
+
+on:
+  push:
+    branches: [main]
+    paths: ["src/aiodreamscreen/__init__.py"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v6
+      - id: version
+        run: |
+          version=$(sed -n 's/^__version__ = "\(.*\)"/\1/p' src/aiodreamscreen/__init__.py)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if git rev-parse -q --verify "refs/tags/v$version" >/dev/null; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.version.outputs.exists == 'false'
+        run: uv sync --python 3.14 && uv run pytest
+      - if: steps.version.outputs.exists == 'false'
+        run: uv build
+      - if: steps.version.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          gh release create "v$VERSION" dist/* \
+            --title "v$VERSION" \
+            --target "$GITHUB_SHA" \
+            --generate-notes
+
+  # Later: publish to PyPI with trusted publishing (no stored secrets).
+  # 1. On pypi.org add a pending publisher: project aiodreamscreen,
+  #    owner rvst1104, repo aiodreamscreen, workflow release.yml,
+  #    environment pypi.
+  # 2. Uncomment this job.
+  #
+  # pypi:
+  #   needs: release
+  #   runs-on: ubuntu-latest
+  #   environment: pypi
+  #   permissions:
+  #     id-token: write
+  #   steps:
+  #     - uses: actions/checkout@v4
+  #     - uses: astral-sh/setup-uv@v6
+  #     - run: uv build
+  #     - uses: pypa/gh-action-pypi-publish@release/v1

@@ -1,0 +1,80 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "aiodreamscreen"
+dynamic = ["version"]
+description = "Asyncio library for DreamScreen HD, 4K, Solo and SideKick devices"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "rvst1104" }]
+requires-python = ">=3.13"
+dependencies = []
+keywords = ["dreamscreen", "asyncio", "home-assistant", "ambilight"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Framework :: AsyncIO",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Topic :: Home Automation",
+  "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/rvst1104/aiodreamscreen"
+Issues = "https://github.com/rvst1104/aiodreamscreen/issues"
+Changelog = "https://github.com/rvst1104/aiodreamscreen/blob/main/CHANGELOG.md"
+
+[project.scripts]
+aiodreamscreen = "aiodreamscreen.cli:main"
+
+[dependency-groups]
+dev = [
+  "mypy>=1.15",
+  "pytest>=8.3",
+  "pytest-asyncio>=0.25",
+  "pytest-cov>=6.0",
+  "ruff>=0.11",
+]
+
+[tool.hatch.version]
+path = "src/aiodreamscreen/__init__.py"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "--cov=aiodreamscreen --cov-report=term-missing --cov-fail-under=95"
+testpaths = ["tests"]
+
+[tool.coverage.report]
+exclude_also = ["if TYPE_CHECKING:", "raise AssertionError"]
+
+[tool.mypy]
+strict = true
+python_version = "3.13"
+files = ["src", "tests"]
+
+[tool.ruff]
+target-version = "py313"
+line-length = 88
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = [
+  "COM812",  # conflicts with the formatter
+  "CPY001",  # no copyright header per file
+  "ASYNC109",  # explicit timeouts are part of the public API
+  "PLR2004",  # protocol byte values are clearer inline
+  "FBT003",
+  "D203",
+  "D213",
+  "ISC001",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D", "S101", "PLR2004", "SLF001", "ANN401", "FBT", "ASYNC109"]
