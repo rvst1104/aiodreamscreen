@@ -187,6 +187,22 @@ async def test_push_updates(device: DreamScreenDevice, fake: FakeDreamScreen) ->
     assert device.state.mode == Mode.VIDEO
 
 
+async def test_push_as_sent_by_a_real_4k(
+    device: DreamScreenDevice, fake: FakeDreamScreen
+) -> None:
+    """A real 4K reports changes with flags 0x41 (response + write)."""
+    await device.async_update()
+    fake.push(Command.MODE, b"\x00", flags=0x41)
+    fake.push(Command.HDMI_INPUT, b"\x01", flags=0x41)
+    fake.push(Command.HDMI_ACTIVE_CHANNELS, b"\x01", flags=0x41)
+    await _settle()
+    state = device.state
+    assert state is not None
+    assert state.mode == Mode.SLEEP
+    assert state.hdmi_input == 1
+    assert state.hdmi_input_active(1) is False
+
+
 async def test_sector_stream(device: DreamScreenDevice, fake: FakeDreamScreen) -> None:
     await device.async_update()
     frames: list[list[tuple[int, int, int]]] = []

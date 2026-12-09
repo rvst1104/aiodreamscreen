@@ -6,6 +6,10 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Test and documentation: a real 4K pushes changes with flags `0x41`.
+
 ## [0.2.0] - 2026-12-09
 
 Verified against a real DreamScreen 4K (ESP firmware 1.6, PIC 5.7).
