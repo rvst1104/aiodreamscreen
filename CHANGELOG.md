@@ -6,6 +6,15 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-09
+
+### Fixed
+
+- Writes go out one at a time with at least 0.3 s between them
+  (`write_interval`). On a real 4K, a brightness write followed at once by a
+  mode write left the device reporting video mode while its LEDs kept
+  showing the ambient color.
+
 ## [0.2.1] - 2026-12-09
 
 ### Added

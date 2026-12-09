@@ -2,13 +2,16 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
+import time
 from collections.abc import Callable, Sequence
 from dataclasses import replace
 from typing import TYPE_CHECKING
 
 from .const import (
     DEFAULT_TIMEOUT,
+    DEFAULT_WRITE_INTERVAL,
     FLAGS_DISCOVERY,
     FLAGS_READ_UNICAST,
     FLAGS_WRITE_UNICAST,
@@ -69,7 +72,9 @@ class DreamScreenDevice:
 
     Reads go out as unicast and wait for the answer. Writes are fire and
     forget, like in the official app; the cached state is updated right
-    away and corrected by the next read.
+    away and corrected by the next read. Writes go out one at a time with
+    at least ``write_interval`` seconds between them, because the device
+    can drop changes that arrive back to back.
     """
 
     def __init__(
@@ -79,9 +84,13 @@ class DreamScreenDevice:
         *,
         timeout: float = DEFAULT_TIMEOUT,
         retries: int = 2,
+        write_interval: float = DEFAULT_WRITE_INTERVAL,
     ) -> None:
         """Initialize the device; nothing is sent until the first call."""
         self.host = host
+        self._write_interval = write_interval
+        self._write_lock = asyncio.Lock()
+        self._last_write = float("-inf")
         self._transport = transport
         self._timeout = timeout
         self._retries = retries
@@ -219,11 +228,18 @@ class DreamScreenDevice:
 
     # -- writes --------------------------------------------------------
 
-    def _write(self, command: Command, payload: bytes) -> None:
-        self._transport.send(
-            build_packet(command, payload, group=self.group, flags=FLAGS_WRITE_UNICAST),
-            self.host,
-        )
+    async def _write(self, command: Command, payload: bytes) -> None:
+        async with self._write_lock:
+            wait = self._last_write + self._write_interval - time.monotonic()
+            if wait > 0:
+                await asyncio.sleep(wait)
+            self._transport.send(
+                build_packet(
+                    command, payload, group=self.group, flags=FLAGS_WRITE_UNICAST
+                ),
+                self.host,
+            )
+            self._last_write = time.monotonic()
         if self._state is not None:
             self._set_state(apply_write(self._state, command, payload))
 
@@ -234,20 +250,20 @@ class DreamScreenDevice:
 
     async def async_set_mode(self, mode: Mode) -> None:
         """Switch between sleep, video, music and ambient."""
-        self._write(Command.MODE, bytes((Mode(mode),)))
+        await self._write(Command.MODE, bytes((Mode(mode),)))
 
     async def async_set_brightness(self, brightness: int) -> None:
         """Set the brightness in percent (0-100)."""
         _check_percent(brightness, "Brightness")
-        self._write(Command.BRIGHTNESS, bytes((brightness,)))
+        await self._write(Command.BRIGHTNESS, bytes((brightness,)))
 
     async def async_set_ambient_color(
         self, rgb: Sequence[int], *, activate: bool = True
     ) -> None:
         """Show a solid color in ambient mode."""
         payload = _check_rgb(rgb)
-        self._write(Command.AMBIENT_MODE_TYPE, bytes((AmbientModeType.COLOR,)))
-        self._write(Command.AMBIENT_COLOR, payload)
+        await self._write(Command.AMBIENT_MODE_TYPE, bytes((AmbientModeType.COLOR,)))
+        await self._write(Command.AMBIENT_COLOR, payload)
         if activate:
             await self.async_set_mode(Mode.AMBIENT)
 
@@ -255,66 +271,68 @@ class DreamScreenDevice:
         self, scene: AmbientScene, *, activate: bool = True
     ) -> None:
         """Play a built-in scene in ambient mode."""
-        self._write(Command.AMBIENT_MODE_TYPE, bytes((AmbientModeType.SCENE,)))
-        self._write(Command.AMBIENT_SCENE, bytes((AmbientScene(scene),)))
+        await self._write(Command.AMBIENT_MODE_TYPE, bytes((AmbientModeType.SCENE,)))
+        await self._write(Command.AMBIENT_SCENE, bytes((AmbientScene(scene),)))
         if activate:
             await self.async_set_mode(Mode.AMBIENT)
 
     async def async_set_hdmi_input(self, hdmi_input: HdmiInput) -> None:
         """Select the HDMI input (only switches if a signal is present)."""
         self._require_hdmi()
-        self._write(Command.HDMI_INPUT, bytes((HdmiInput(hdmi_input),)))
+        await self._write(Command.HDMI_INPUT, bytes((HdmiInput(hdmi_input),)))
 
     async def async_set_hdmi_input_name(self, hdmi_input: HdmiInput, name: str) -> None:
         """Rename an HDMI input (max. 16 bytes UTF-8)."""
         self._require_hdmi()
-        self._write(HDMI_NAME_COMMANDS[HdmiInput(hdmi_input)], encode_name(name))
+        await self._write(HDMI_NAME_COMMANDS[HdmiInput(hdmi_input)], encode_name(name))
 
     async def async_set_name(self, name: str) -> None:
         """Rename the device (max. 16 bytes UTF-8)."""
-        self._write(Command.NAME, encode_name(name))
+        await self._write(Command.NAME, encode_name(name))
 
     async def async_set_music_visualizer(self, visualizer: MusicVisualizer) -> None:
         """Choose the visualizer style of music mode."""
-        self._write(Command.MUSIC_MODE_TYPE, bytes((MusicVisualizer(visualizer),)))
+        await self._write(
+            Command.MUSIC_MODE_TYPE, bytes((MusicVisualizer(visualizer),))
+        )
 
     async def async_set_music_source(self, source: MusicSource) -> None:
         """Choose whether music mode listens to HDMI audio or the audio jack."""
         self._require_hdmi()
-        self._write(Command.MUSIC_MODE_SOURCE, bytes((MusicSource(source),)))
+        await self._write(Command.MUSIC_MODE_SOURCE, bytes((MusicSource(source),)))
 
     async def async_set_color_boost(self, level: ColorBoost) -> None:
         """Set the color boost level."""
         self._require_hdmi()
-        self._write(Command.COLOR_BOOST, bytes((ColorBoost(level),)))
+        await self._write(Command.COLOR_BOOST, bytes((ColorBoost(level),)))
 
     async def async_set_saturation(self, rgb: Sequence[int]) -> None:
         """Set the per channel color saturation (0-255 each)."""
-        self._write(Command.SATURATION, _check_rgb(rgb))
+        await self._write(Command.SATURATION, _check_rgb(rgb))
 
     async def async_set_minimum_luminosity(self, value: int | Sequence[int]) -> None:
         """Set the minimum luminosity, one value or one per channel."""
         values = (value, value, value) if isinstance(value, int) else value
         self._require_hdmi()
-        self._write(Command.MINIMUM_LUMINOSITY, _check_rgb(values))
+        await self._write(Command.MINIMUM_LUMINOSITY, _check_rgb(values))
 
     async def async_set_fade_rate(self, fade_rate: int) -> None:
         """Set how fast colors fade (0-255)."""
         if not 0 <= fade_rate <= 255:
             msg = f"Fade rate must be 0-255, got {fade_rate}"
             raise ValueError(msg)
-        self._write(Command.FADE_RATE, bytes((fade_rate,)))
+        await self._write(Command.FADE_RATE, bytes((fade_rate,)))
 
     async def async_set_video_frame_delay(self, delay: int) -> None:
         """Delay the lights to match a slow TV (0-100)."""
         self._require_hdmi()
         _check_percent(delay, "Video frame delay")
-        self._write(Command.VIDEO_FRAME_DELAY, bytes((delay,)))
+        await self._write(Command.VIDEO_FRAME_DELAY, bytes((delay,)))
 
     async def async_set_toggle(self, toggle: Toggle, enabled: bool) -> None:  # noqa: FBT001
         """Turn an on/off setting such as HDR tone remapping on or off."""
         self._require_hdmi()
-        self._write(Command(Toggle(toggle)), b"\x01" if enabled else b"\x00")
+        await self._write(Command(Toggle(toggle)), b"\x01" if enabled else b"\x00")
 
     async def async_restart(self) -> None:
         """Restart the device (the same reset the official app uses)."""

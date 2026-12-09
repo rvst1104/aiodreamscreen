@@ -7,6 +7,9 @@ from enum import IntEnum
 DEFAULT_PORT = 8888
 BROADCAST_ADDRESS = "255.255.255.255"
 DEFAULT_TIMEOUT = 2.0
+# Seconds between two writes. Back-to-back writes can leave a 4K reporting the
+# new mode while its LEDs keep the old one (seen on firmware 1.6 / PIC 5.7).
+DEFAULT_WRITE_INTERVAL = 0.3
 
 START_OF_PACKET = 0xFC
 MAX_PAYLOAD_LENGTH = 250

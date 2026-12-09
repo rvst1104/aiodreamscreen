@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import itertools
 
 import pytest
 
@@ -119,6 +120,39 @@ async def test_writes(device: DreamScreenDevice, fake: FakeDreamScreen) -> None:
     assert state.music_visualizer == MusicVisualizer.VISUALIZER_3
     assert state.music_source == MusicSource.AUDIO_JACK
     assert state.color_boost == ColorBoost.HIGH
+
+
+async def test_writes_are_spaced(
+    transport: DreamScreenTransport, fake: FakeDreamScreen
+) -> None:
+    device = DreamScreenDevice(
+        "127.0.0.1", transport, timeout=0.2, retries=1, write_interval=0.05
+    )
+    await device.async_update()
+    sent: list[float] = []
+    original_send = transport.send
+
+    def timed_send(data: bytes, host: str) -> None:
+        sent.append(asyncio.get_running_loop().time())
+        original_send(data, host)
+
+    transport.send = timed_send  # type: ignore[method-assign]
+    await asyncio.gather(
+        device.async_set_brightness(85),
+        device.async_set_mode(Mode.VIDEO),
+    )
+    await device.async_set_ambient_color((1, 2, 3))
+    await _settle()
+    assert len(sent) == 5
+    gaps = [later - earlier for earlier, later in itertools.pairwise(sent)]
+    assert min(gaps) >= 0.045
+    assert [command for command, _ in fake.writes()] == [
+        Command.BRIGHTNESS,
+        Command.MODE,
+        Command.AMBIENT_MODE_TYPE,
+        Command.AMBIENT_COLOR,
+        Command.MODE,
+    ]
 
 
 async def test_ambient_mode_type_survives_update(device: DreamScreenDevice) -> None:

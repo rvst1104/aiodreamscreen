@@ -18,6 +18,15 @@ Update this table when you test; note model, firmware and date.
 | Fade rate range | Protocol doc says "probably 0-100" | **Unverified**, library accepts 0-255 |
 | Restart via `RESET_PIC` with key `sA` | Decompiled app, PyDreamScreen | Used by the old Home Assistant integration |
 
+## Write timing
+
+On a 4K (firmware 1.6, PIC 5.7), a brightness write followed at once by a
+mode write (ambient to video) left the device reporting video mode while the
+LEDs kept the ambient color. Switching the mode again by hand fixed it. Since
+0.2.2 the library spaces writes by at least 0.3 s (`write_interval`). Whether
+0.3 s is always enough is **unverified**; the old Home Assistant scripts used
+0.5 s between commands.
+
 ## How to check on Windows, macOS or Linux
 
 ```bash

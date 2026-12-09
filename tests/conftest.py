@@ -34,4 +34,6 @@ async def transport(fake: FakeDreamScreen) -> AsyncIterator[DreamScreenTransport
 
 @pytest.fixture
 def device(transport: DreamScreenTransport) -> DreamScreenDevice:
-    return DreamScreenDevice("127.0.0.1", transport, timeout=0.2, retries=1)
+    return DreamScreenDevice(
+        "127.0.0.1", transport, timeout=0.2, retries=1, write_interval=0
+    )
