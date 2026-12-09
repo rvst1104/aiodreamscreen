@@ -6,10 +6,12 @@ from .const import (
     DEFAULT_PORT,
     AmbientModeType,
     AmbientScene,
+    ColorBoost,
     Command,
     HdmiInput,
     Mode,
-    MusicModeType,
+    MusicSource,
+    MusicVisualizer,
     ProductId,
     Toggle,
 )
@@ -26,12 +28,13 @@ from .protocol import Packet, build_packet, crc8, parse_packet
 from .state import DreamScreenState
 from .transport import DreamScreenTransport
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = [
     "DEFAULT_PORT",
     "AmbientModeType",
     "AmbientScene",
+    "ColorBoost",
     "Command",
     "DiscoveredDevice",
     "DreamScreenConnectionError",
@@ -44,7 +47,8 @@ __all__ = [
     "DreamScreenUnsupportedError",
     "HdmiInput",
     "Mode",
-    "MusicModeType",
+    "MusicSource",
+    "MusicVisualizer",
     "Packet",
     "ProductId",
     "Toggle",

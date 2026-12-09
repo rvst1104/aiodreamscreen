@@ -12,9 +12,10 @@ It powers the [DreamScreen integration for Home Assistant](https://github.com/rv
 - Complete state parsing for HD / 4K / Solo (all ~40 fields of protocol rev. 5)
   and SideKick
 - Every documented setting: mode, brightness, ambient color and scenes, HDMI
-  input and names, music mode source, saturation, minimum luminosity, fade
-  rate, video frame delay, CEC, letterboxing, pillarboxing, color boost, USB
-  power, HDR tone remapping, indicator light, restart
+  input and names, music visualizer and audio source, saturation, minimum
+  luminosity, fade rate, video frame delay, CEC, letterboxing, pillarboxing,
+  color boost level, USB power, HDR tone remapping, indicator light, restart
+- Verified on a real DreamScreen 4K; see [docs/verification.md](docs/verification.md)
 - Push updates: write packets the device (or the official app) sends to the
   network update the cached state immediately
 - Live colors of the 12 screen sectors (sector data subscription)

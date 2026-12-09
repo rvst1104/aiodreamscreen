@@ -18,10 +18,12 @@ from .const import (
     SECTOR_COUNT,
     AmbientModeType,
     AmbientScene,
+    ColorBoost,
     Command,
     HdmiInput,
     Mode,
-    MusicModeType,
+    MusicSource,
+    MusicVisualizer,
     Toggle,
 )
 from .exceptions import (
@@ -272,9 +274,19 @@ class DreamScreenDevice:
         """Rename the device (max. 16 bytes UTF-8)."""
         self._write(Command.NAME, encode_name(name))
 
-    async def async_set_music_mode_type(self, music_mode_type: MusicModeType) -> None:
-        """Choose the audio source of music mode."""
-        self._write(Command.MUSIC_MODE_TYPE, bytes((MusicModeType(music_mode_type),)))
+    async def async_set_music_visualizer(self, visualizer: MusicVisualizer) -> None:
+        """Choose the visualizer style of music mode."""
+        self._write(Command.MUSIC_MODE_TYPE, bytes((MusicVisualizer(visualizer),)))
+
+    async def async_set_music_source(self, source: MusicSource) -> None:
+        """Choose whether music mode listens to HDMI audio or the audio jack."""
+        self._require_hdmi()
+        self._write(Command.MUSIC_MODE_SOURCE, bytes((MusicSource(source),)))
+
+    async def async_set_color_boost(self, level: ColorBoost) -> None:
+        """Set the color boost level."""
+        self._require_hdmi()
+        self._write(Command.COLOR_BOOST, bytes((ColorBoost(level),)))
 
     async def async_set_saturation(self, rgb: Sequence[int]) -> None:
         """Set the per channel color saturation (0-255 each)."""

@@ -57,7 +57,7 @@ class DreamScreenState:
     zones: int | None = None
     zones_brightness: tuple[int, ...] | None = None
     flex_setup: tuple[int, ...] | None = None
-    music_mode_type: int | None = None
+    music_visualizer: int | None = None
     music_mode_colors: Rgb | None = None
     music_mode_weights: Rgb | None = None
     minimum_luminosity: Rgb | None = None
@@ -66,7 +66,7 @@ class DreamScreenState:
     sector_broadcast_control: int | None = None
     sector_broadcast_timing: int | None = None
     hdmi_input: int | None = None
-    music_mode_source: int | None = None
+    music_source: int | None = None
     hdmi_input_names: tuple[str, str, str] | None = None
     cec_passthrough: bool | None = None
     cec_switching: bool | None = None
@@ -76,7 +76,7 @@ class DreamScreenState:
     hdmi_active_channels: int | None = None
     esp_firmware_version: tuple[int, int] | None = None
     pic_version: tuple[int, int] | None = None
-    color_boost: bool | None = None
+    color_boost: int | None = None
     cec_power: bool | None = None
     sku_setup: int | None = None
     boot_state: int | None = None
@@ -195,7 +195,7 @@ def _parse_hdmi_model(r: _Reader) -> dict[str, Any]:
         "ambient_color": r.rgb(40),
         "saturation": r.rgb(43),
         "flex_setup": r.bytes(46, 6),
-        "music_mode_type": r.byte(52),
+        "music_visualizer": r.byte(52),
         "music_mode_colors": r.rgb(53),
         "music_mode_weights": r.rgb(56),
         "minimum_luminosity": r.rgb(59),
@@ -206,7 +206,7 @@ def _parse_hdmi_model(r: _Reader) -> dict[str, Any]:
         "sector_broadcast_control": r.byte(71),
         "sector_broadcast_timing": r.byte(72),
         "hdmi_input": r.byte(73),
-        "music_mode_source": r.byte(74),
+        "music_source": r.byte(74),
         "hdmi_input_names": None if None in names else names,
         "cec_passthrough": r.flag(123),
         "cec_switching": r.flag(124),
@@ -216,7 +216,7 @@ def _parse_hdmi_model(r: _Reader) -> dict[str, Any]:
         "hdmi_active_channels": r.byte(129),
         "esp_firmware_version": r.pair(130),
         "pic_version": r.pair(132),
-        "color_boost": r.flag(134),
+        "color_boost": r.byte(134),
         "cec_power": r.flag(135),
         "sku_setup": r.byte(136),
         "boot_state": r.byte(137),
@@ -244,7 +244,6 @@ _TOGGLE_FIELDS: dict[int, str] = {
     Toggle.CEC_SWITCHING: "cec_switching",
     Toggle.HPD: "hpd",
     Toggle.LETTERBOXING: "letterboxing",
-    Toggle.COLOR_BOOST: "color_boost",
     Toggle.CEC_POWER: "cec_power",
     Toggle.PILLARBOXING: "pillarboxing",
     Toggle.HDR_TONE_REMAPPING: "hdr_tone_remapping",
@@ -255,8 +254,9 @@ _BYTE_FIELDS: dict[int, str] = {
     Command.BRIGHTNESS: "brightness",
     Command.AMBIENT_MODE_TYPE: "ambient_mode_type",
     Command.AMBIENT_SCENE: "ambient_scene",
-    Command.MUSIC_MODE_TYPE: "music_mode_type",
-    Command.MUSIC_MODE_SOURCE: "music_mode_source",
+    Command.MUSIC_MODE_TYPE: "music_visualizer",
+    Command.MUSIC_MODE_SOURCE: "music_source",
+    Command.COLOR_BOOST: "color_boost",
     Command.FADE_RATE: "fade_rate",
     Command.HDMI_INPUT: "hdmi_input",
     Command.VIDEO_FRAME_DELAY: "video_frame_delay",

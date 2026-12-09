@@ -9,6 +9,7 @@ import pytest
 from aiodreamscreen import (
     AmbientModeType,
     AmbientScene,
+    ColorBoost,
     Command,
     DreamScreenConnectionError,
     DreamScreenDevice,
@@ -18,7 +19,8 @@ from aiodreamscreen import (
     DreamScreenUnsupportedError,
     HdmiInput,
     Mode,
-    MusicModeType,
+    MusicSource,
+    MusicVisualizer,
     Toggle,
 )
 from aiodreamscreen.const import FLAG_RESPONSE, RESET_PIC_KEY
@@ -75,7 +77,9 @@ async def test_writes(device: DreamScreenDevice, fake: FakeDreamScreen) -> None:
     await device.async_set_hdmi_input(HdmiInput.INPUT_2)
     await device.async_set_hdmi_input_name(HdmiInput.INPUT_3, "PS5")
     await device.async_set_name("Kino")
-    await device.async_set_music_mode_type(MusicModeType.AUDIO_JACK)
+    await device.async_set_music_visualizer(MusicVisualizer.VISUALIZER_3)
+    await device.async_set_music_source(MusicSource.AUDIO_JACK)
+    await device.async_set_color_boost(ColorBoost.HIGH)
     await device.async_set_saturation((10, 20, 30))
     await device.async_set_minimum_luminosity(7)
     await device.async_set_fade_rate(30)
@@ -94,7 +98,9 @@ async def test_writes(device: DreamScreenDevice, fake: FakeDreamScreen) -> None:
         (Command.HDMI_INPUT, b"\x01"),
         (Command.HDMI_INPUT_NAME_3, encode_name("PS5")),
         (Command.NAME, encode_name("Kino")),
-        (Command.MUSIC_MODE_TYPE, b"\x00"),
+        (Command.MUSIC_MODE_TYPE, b"\x02"),
+        (Command.MUSIC_MODE_SOURCE, b"\x01"),
+        (Command.COLOR_BOOST, b"\x03"),
         (Command.SATURATION, b"\x0a\x14\x1e"),
         (Command.MINIMUM_LUMINOSITY, b"\x07\x07\x07"),
         (Command.FADE_RATE, b"\x1e"),
@@ -110,6 +116,9 @@ async def test_writes(device: DreamScreenDevice, fake: FakeDreamScreen) -> None:
     assert state.ambient_scene == AmbientScene.OCEAN
     assert state.hdmi_input_names == ("Apple TV", "VU+", "PS5")
     assert state.hdr_tone_remapping is False
+    assert state.music_visualizer == MusicVisualizer.VISUALIZER_3
+    assert state.music_source == MusicSource.AUDIO_JACK
+    assert state.color_boost == ColorBoost.HIGH
 
 
 async def test_ambient_mode_type_survives_update(device: DreamScreenDevice) -> None:
@@ -139,6 +148,8 @@ async def test_hdmi_features_rejected_on_sidekick(
         await device.async_set_hdmi_input(HdmiInput.INPUT_1)
     with pytest.raises(DreamScreenUnsupportedError):
         await device.async_set_toggle(Toggle.USB_POWER, enabled=True)
+    with pytest.raises(DreamScreenUnsupportedError):
+        await device.async_set_color_boost(ColorBoost.LOW)
 
 
 async def test_push_updates(device: DreamScreenDevice, fake: FakeDreamScreen) -> None:

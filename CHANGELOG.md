@@ -6,6 +6,26 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-09
+
+Verified against a real DreamScreen 4K (ESP firmware 1.6, PIC 5.7).
+
+### Changed (breaking)
+
+- `MusicModeType` is replaced by `MusicVisualizer` (four styles). Command
+  0x0309 selects the visualizer, not the audio source as the protocol
+  document claims. State field `music_mode_type` is now `music_visualizer`,
+  `async_set_music_mode_type` is now `async_set_music_visualizer`.
+- Color boost is a level (`ColorBoost`: off, low, medium, high), not a
+  toggle. `Toggle.COLOR_BOOST` is removed, `state.color_boost` is an int, use
+  `async_set_color_boost`.
+- State field `music_mode_source` is now `music_source`.
+
+### Added
+
+- `MusicSource` and `async_set_music_source` (HDMI audio or audio jack).
+- Test fixture with a state payload captured from a real 4K.
+
 ## [0.1.0] - 2026-12-09
 
 ### Added

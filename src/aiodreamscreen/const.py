@@ -83,11 +83,34 @@ class AmbientScene(IntEnum):
     ENCHANTED_FOREST = 8
 
 
-class MusicModeType(IntEnum):
-    """Audio source for music mode (protocol doc rev. 5, command 0x0309)."""
+class MusicVisualizer(IntEnum):
+    """Visualizer style of music mode (command 0x0309).
 
-    AUDIO_JACK = 0
-    HDMI = 1
+    The protocol document calls this "music mode type" and describes it as
+    the audio source; the official app and a real 4K show it is the
+    visualizer style (four styles, 0-3).
+    """
+
+    VISUALIZER_1 = 0
+    VISUALIZER_2 = 1
+    VISUALIZER_3 = 2
+    VISUALIZER_4 = 3
+
+
+class MusicSource(IntEnum):
+    """Audio source of music mode (command 0x0321), per the official app."""
+
+    HDMI = 0
+    AUDIO_JACK = 1
+
+
+class ColorBoost(IntEnum):
+    """Color boost level (command 0x032D), per the official app."""
+
+    OFF = 0
+    LOW = 1
+    MEDIUM = 2
+    HIGH = 3
 
 
 class HdmiInput(IntEnum):
@@ -160,7 +183,6 @@ class Toggle(IntEnum):
     CEC_SWITCHING = Command.CEC_SWITCHING
     HPD = Command.HPD
     LETTERBOXING = Command.LETTERBOXING
-    COLOR_BOOST = Command.COLOR_BOOST
     CEC_POWER = Command.CEC_POWER
     PILLARBOXING = Command.PILLARBOXING
     HDR_TONE_REMAPPING = Command.HDR_TONE_REMAPPING

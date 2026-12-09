@@ -26,7 +26,8 @@ def test_parse_4k() -> None:
     assert state.ambient_mode_type is None
     assert state.fade_rate == 20
     assert state.minimum_luminosity == (5, 5, 5)
-    assert state.music_mode_type == 1
+    assert state.music_visualizer == 1
+    assert state.color_boost == 1
     assert state.hdmi_input == 0
     assert state.hdmi_input_names == ("Apple TV", "VU+", "HDMI 3")
     assert state.hdmi_input_active(0) is True
@@ -44,7 +45,7 @@ def test_parse_4k() -> None:
 
 def test_parse_old_firmware_without_optional_fields() -> None:
     state = DreamScreenState.from_payload(make_4k_payload(length=135))
-    assert state.color_boost is True
+    assert state.color_boost == 1
     assert state.cec_power is None
     assert state.hdr_tone_remapping is None
 
@@ -132,3 +133,42 @@ def test_apply_write(
 def test_apply_write_ignores(command: int, payload: bytes) -> None:
     state = DreamScreenState.from_payload(make_4k_payload())
     assert apply_write(state, command, payload) is state
+
+
+# State payload captured from a real DreamScreen 4K (ESP firmware 1.6, PIC 5.7)
+# on 2026-12-09. The serial number is not part of the state.
+REAL_4K = bytes.fromhex(
+    "447265616d53637265656e20344b0000756e61737369676e656400000000000000"
+    "01550fffffffffffedaac8c8c81e34a4a40101020002012d2e3000000005060"
+    "0daff000000010002000048444d4920312020202020202020202048444d4920"
+    "322020202020202020202048444d49203320202020202020202020000001330"
+    "000030106050702000301000102"
+)
+
+
+def test_parse_real_4k_capture() -> None:
+    state = DreamScreenState.from_payload(REAL_4K)
+    assert len(REAL_4K) == 141
+    assert state.product_name == "DreamScreen 4K"
+    assert state.name == "DreamScreen 4K"
+    assert state.group_name == "unassigned"
+    assert state.mode == 1
+    assert state.brightness == 85
+    assert state.ambient_color == (255, 237, 170)
+    assert state.saturation == (200, 200, 200)
+    assert state.ambient_scene == 5
+    assert state.fade_rate == 6
+    assert state.music_visualizer == 2
+    assert state.music_source == 0
+    assert state.indicator_light_auto_off is False
+    assert state.usb_power is True
+    assert state.hdmi_input == 0
+    assert state.hdmi_input_names == ("HDMI 1", "HDMI 2", "HDMI 3")
+    assert state.hdmi_input_active(0) is True
+    assert state.hdmi_input_active(2) is False
+    assert state.hpd is True
+    assert state.cec_power is False
+    assert state.color_boost == 2
+    assert state.hdr_tone_remapping is True
+    assert state.firmware_version == "1.6"
+    assert state.hardware_version == "5.7"

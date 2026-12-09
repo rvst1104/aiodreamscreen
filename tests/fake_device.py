@@ -58,7 +58,7 @@ def make_4k_payload(  # noqa: PLR0913
     data[129] = 0b011
     data[130:132] = bytes((1, 6))
     data[132:134] = bytes((5, 6))
-    data[134] = 1
+    data[134] = 1  # color boost low
     data[135] = 1
     data[136] = 0
     data[137] = 0
