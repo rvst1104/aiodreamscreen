@@ -6,8 +6,11 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-09
+
 ### Added
 
+- Published on PyPI (trusted publishing from GitHub Actions).
 - Test and documentation: a real 4K pushes changes with flags `0x41`.
 
 ## [0.2.0] - 2026-12-09

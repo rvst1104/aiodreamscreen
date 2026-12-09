@@ -53,8 +53,9 @@ All four must pass before a commit; CI runs the same.
 
 Bump `__version__` in `src/aiodreamscreen/__init__.py`, move the changelog
 entries under the new version and merge to `main`. The `Release` workflow tags
-`vX.Y.Z`, builds wheel and sdist and attaches them to a GitHub release. The
-Home Assistant integration pins that wheel URL in its `manifest.json`.
+`vX.Y.Z`, builds wheel and sdist, attaches them to a GitHub release and
+publishes to PyPI (trusted publishing, environment `pypi`). Then bump
+`aiodreamscreen==X.Y.Z` in the integration's `manifest.json`.
 
 ## Parallel work
 

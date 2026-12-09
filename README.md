@@ -23,20 +23,18 @@ It powers the [DreamScreen integration for Home Assistant](https://github.com/rv
 
 ## Install
 
-The package is not on PyPI yet. Install a release wheel or from git:
-
 ```bash
-pip install "aiodreamscreen @ git+https://github.com/rvst1104/aiodreamscreen"
+pip install aiodreamscreen
 ```
 
 ## Command line
 
 ```bash
 # Run without installing (needs uv); works on Windows, macOS and Linux
-uvx --from git+https://github.com/rvst1104/aiodreamscreen aiodreamscreen discover
-uvx --from git+https://github.com/rvst1104/aiodreamscreen aiodreamscreen state 192.168.1.50
-uvx --from git+https://github.com/rvst1104/aiodreamscreen aiodreamscreen serial 192.168.1.50
-uvx --from git+https://github.com/rvst1104/aiodreamscreen aiodreamscreen listen 192.168.1.50 --seconds 60
+uvx aiodreamscreen discover
+uvx aiodreamscreen state 192.168.1.50
+uvx aiodreamscreen serial 192.168.1.50
+uvx aiodreamscreen listen 192.168.1.50 --seconds 60
 ```
 
 The tool binds UDP port 8888, because DreamScreen devices always answer to that

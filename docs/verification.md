@@ -21,10 +21,10 @@ Update this table when you test; note model, firmware and date.
 ## How to check on Windows, macOS or Linux
 
 ```bash
-uvx --from git+https://github.com/rvst1104/aiodreamscreen aiodreamscreen discover
-uvx --from git+https://github.com/rvst1104/aiodreamscreen aiodreamscreen state <ip>
-uvx --from git+https://github.com/rvst1104/aiodreamscreen aiodreamscreen serial <ip>
-uvx --from git+https://github.com/rvst1104/aiodreamscreen aiodreamscreen listen <ip> --seconds 60
+uvx aiodreamscreen discover
+uvx aiodreamscreen state <ip>
+uvx aiodreamscreen serial <ip>
+uvx aiodreamscreen listen <ip> --seconds 60
 ```
 
 During `listen`, change the mode with the DreamScreen remote or the official

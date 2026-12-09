@@ -28,7 +28,7 @@ from .protocol import Packet, build_packet, crc8, parse_packet
 from .state import DreamScreenState
 from .transport import DreamScreenTransport
 
-__version__ = "0.2.0"
+__version__ = "0.2.1"
 
 __all__ = [
     "DEFAULT_PORT",
